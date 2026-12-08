@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing | Hospital Management System{% endblock %}
+{% block page_title %}Billing Management{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="page-toolbar">
+        <div>
+            <h2>Patient Bills</h2>
+            <p class="section-subtitle">Generate invoices, track Paid/Unpaid status, and print receipts.</p>
+        </div>
+        <a href="{% url 'bill_create' %}" class="btn btn-primary">+ Generate Bill</a>
+    </div>
+
+    <!-- Search & Payment Status Filter Form (GET) -->
+    <form method="get" action="{% url 'bill_list' %}" class="search-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control search-input"
+            placeholder="Search by Bill ID or Patient Name..."
+            aria-label="Search bills"
+        >
+        <select name="payment_status" class="form-control filter-select" aria-label="Filter by payment status">
+            <option value="">All Payment Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if query or status_filter %}
+            <a href="{% url 'bill_list' %}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if bills %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Patient</th>
+                        <th>Consultation Fee</th>
+                        <th>Other Charges</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Bill Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                        <tr>
+                            <td>#{{ bill.bill_id }}</td>
+                            <td><strong>{{ bill.patient.full_name }}</strong></td>
+                            <td>Rs. {{ bill.consultation_fee|floatformat:2 }}</td>
+                            <td>Rs. {{ bill.other_charges|floatformat:2 }}</td>
+                            <td><strong>Rs. {{ bill.total_amount|floatformat:2 }}</strong></td>
+                            <td>
+                                <span class="status-badge {% if bill.payment_status == 'Paid' %}status-paid{% else %}status-unpaid{% endif %}">
+                                    {{ bill.payment_status }}
+                                </span>
+                            </td>
+                            <td>{{ bill.bill_date|date:"d M Y" }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="{% url 'bill_print' bill.bill_id %}" class="btn btn-sm btn-outline">
+                                        Print
+                                    </a>
+                                    <a href="{% url 'bill_update' bill.bill_id %}" class="btn btn-sm btn-outline">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'bill_delete' bill.bill_id %}" class="btn btn-sm btn-danger">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            {% if query or status_filter %}
+                <p>No bills matched your current search or payment status filter.</p>
+            {% else %}
+                <p>No bills generated yet. Click <strong>+ Generate Bill</strong> to create the first invoice.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

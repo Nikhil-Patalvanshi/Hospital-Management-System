@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Patients | Hospital Management System{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="page-toolbar">
+        <div>
+            <h2>Registered Patients</h2>
+            <p class="section-subtitle">Manage patient profiles, contact details, and registrations.</p>
+        </div>
+        <a href="{% url 'patient_create' %}" class="btn btn-primary">+ Add Patient</a>
+    </div>
+
+    <!-- Search Form (GET) -->
+    <form method="get" action="{% url 'patient_list' %}" class="search-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control search-input"
+            placeholder="Search by Patient ID, Full Name, or Phone..."
+            aria-label="Search patients"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}
+            <a href="{% url 'patient_list' %}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if patients %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Full Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Registration Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>#{{ patient.patient_id }}</td>
+                            <td><strong>{{ patient.full_name }}</strong></td>
+                            <td>{{ patient.age }}</td>
+                            <td>{{ patient.gender }}</td>
+                            <td>{{ patient.phone }}</td>
+                            <td>{{ patient.registration_date|date:"d M Y" }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="{% url 'patient_update' patient.patient_id %}" class="btn btn-sm btn-outline">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'patient_delete' patient.patient_id %}" class="btn btn-sm btn-danger">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            {% if query %}
+                <p>No patients matched "<strong>{{ query }}</strong>". Try another ID, name, or phone number.</p>
+            {% else %}
+                <p>No patients registered yet. Click <strong>+ Add Patient</strong> to register the first patient.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

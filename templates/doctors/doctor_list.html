@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors | Hospital Management System{% endblock %}
+{% block page_title %}Doctor Management{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="page-toolbar">
+        <div>
+            <h2>Hospital Doctors</h2>
+            <p class="section-subtitle">Manage doctor profiles, specializations, contact details, and availability.</p>
+        </div>
+        <a href="{% url 'doctor_create' %}" class="btn btn-primary">+ Add Doctor</a>
+    </div>
+
+    <!-- Search Form (GET) -->
+    <form method="get" action="{% url 'doctor_list' %}" class="search-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control search-input"
+            placeholder="Search by Doctor ID, Name, Specialization, Phone, or Email..."
+            aria-label="Search doctors"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if doctors %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Doctor ID</th>
+                        <th>Full Name</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td>#{{ doctor.doctor_id }}</td>
+                            <td><strong>Dr. {{ doctor.full_name }}</strong></td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>{{ doctor.phone }}</td>
+                            <td>{{ doctor.email }}</td>
+                            <td>
+                                <span class="status-badge {% if doctor.availability == 'Available' %}status-available{% else %}status-not-available{% endif %}">
+                                    {{ doctor.availability }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="{% url 'doctor_update' doctor.doctor_id %}" class="btn btn-sm btn-outline">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'doctor_delete' doctor.doctor_id %}" class="btn btn-sm btn-danger">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            {% if query %}
+                <p>No doctors matched "<strong>{{ query }}</strong>". Try another ID, name, specialization, or phone.</p>
+            {% else %}
+                <p>No doctors registered yet. Click <strong>+ Add Doctor</strong> to add the first doctor.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

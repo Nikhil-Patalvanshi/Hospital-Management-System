@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports | Hospital Management System{% endblock %}
+{% block page_title %}Hospital Reports{% endblock %}
+
+{% block content %}
+<section class="card report-section">
+    <div class="page-toolbar">
+        <div>
+            <h2>Summary Reports</h2>
+            <p class="section-subtitle">Live database summary of patients, doctors, appointments, and billing.</p>
+        </div>
+        <button id="print-report-btn" type="button" class="btn btn-primary no-print">Print Report</button>
+    </div>
+
+    <!-- Date Range Filter for Appointments & Billing -->
+    <form method="get" action="{% url 'reports' %}" class="date-filter-bar no-print">
+        <div class="date-field">
+            <label for="id_start_date">From Date</label>
+            <input
+                type="date"
+                id="id_start_date"
+                name="start_date"
+                value="{{ start_date }}"
+                class="form-control"
+            >
+        </div>
+        <div class="date-field">
+            <label for="id_end_date">To Date</label>
+            <input
+                type="date"
+                id="id_end_date"
+                name="end_date"
+                value="{{ end_date }}"
+                class="form-control"
+            >
+        </div>
+        <div class="date-filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+            {% if start_date or end_date %}
+                <a href="{% url 'reports' %}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if start_date or end_date %}
+        <p class="filter-note">
+            Showing Appointment &amp; Billing metrics
+            {% if start_date %}from <strong>{{ start_date }}</strong>{% endif %}
+            {% if end_date %}to <strong>{{ end_date }}</strong>{% endif %}.
+        </p>
+    {% endif %}
+
+    <div class="reports-grid">
+        <!-- Patient Summary -->
+        <article class="report-card">
+            <h3>Patient Summary</h3>
+            <ul class="report-metrics">
+                <li><span>Total Registered Patients</span><strong>{{ total_patients }}</strong></li>
+                <li><span>Male Patients</span><strong>{{ male_patients }}</strong></li>
+                <li><span>Female Patients</span><strong>{{ female_patients }}</strong></li>
+                <li><span>Other</span><strong>{{ other_patients }}</strong></li>
+            </ul>
+        </article>
+
+        <!-- Doctor Summary -->
+        <article class="report-card">
+            <h3>Doctor Summary</h3>
+            <ul class="report-metrics">
+                <li><span>Total Doctors</span><strong>{{ total_doctors }}</strong></li>
+                <li><span>Available Doctors</span><strong>{{ available_doctors }}</strong></li>
+                <li><span>Not Available</span><strong>{{ unavailable_doctors }}</strong></li>
+            </ul>
+        </article>
+
+        <!-- Appointment Summary -->
+        <article class="report-card">
+            <h3>Appointment Summary</h3>
+            <ul class="report-metrics">
+                <li><span>Total Appointments</span><strong>{{ total_appointments }}</strong></li>
+                <li><span>Pending</span><strong>{{ pending_appointments }}</strong></li>
+                <li><span>Confirmed</span><strong>{{ confirmed_appointments }}</strong></li>
+                <li><span>Completed</span><strong>{{ completed_appointments }}</strong></li>
+                <li><span>Cancelled</span><strong>{{ cancelled_appointments }}</strong></li>
+            </ul>
+        </article>
+
+        <!-- Billing & Revenue Summary -->
+        <article class="report-card">
+            <h3>Billing &amp; Revenue Summary</h3>
+            <ul class="report-metrics">
+                <li><span>Total Bills</span><strong>{{ total_bills }}</strong></li>
+                <li><span>Paid Bills ({{ paid_bills_count }})</span><strong>Rs. {{ paid_revenue|floatformat:2 }}</strong></li>
+                <li><span>Unpaid Bills ({{ unpaid_bills_count }})</span><strong>Rs. {{ unpaid_amount|floatformat:2 }}</strong></li>
+                <li class="report-total-row"><span>Total Billed Amount</span><strong>Rs. {{ total_billed_amount|floatformat:2 }}</strong></li>
+            </ul>
+        </article>
+    </div>
+</section>
+
+<!-- Doctor Specialization Breakdown -->
+<section class="card">
+    <div class="section-title-row">
+        <div>
+            <h3>Doctors by Specialization</h3>
+            <p class="section-subtitle">Number of doctors grouped by medical department</p>
+        </div>
+    </div>
+
+    {% if specialization_summary %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Specialization</th>
+                        <th>Doctor Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in specialization_summary %}
+                        <tr>
+                            <td><strong>{{ row.specialization }}</strong></td>
+                            <td>{{ row.total }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No doctor specialization records found yet.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

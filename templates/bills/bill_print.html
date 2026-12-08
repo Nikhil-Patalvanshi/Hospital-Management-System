@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice #{{ bill.bill_id }} | Hospital Management System{% endblock %}
+{% block page_title %}Print Bill{% endblock %}
+
+{% block content %}
+<div class="print-actions no-print">
+    <a href="{% url 'bill_list' %}" class="btn btn-outline">Back to Bills</a>
+    <button id="print-bill-btn" type="button" class="btn btn-primary">Print Invoice</button>
+</div>
+
+<section class="card invoice-card" id="printable-invoice">
+    <header class="invoice-header">
+        <div>
+            <p class="invoice-hospital-tag">Hospital Management System</p>
+            <h2>Medical Invoice &amp; Payment Receipt</h2>
+        </div>
+        <div class="invoice-meta">
+            <p><strong>Invoice No:</strong> #{{ bill.bill_id }}</p>
+            <p><strong>Bill Date:</strong> {{ bill.bill_date|date:"d M Y" }}</p>
+            <p>
+                <strong>Status:</strong>
+                <span class="status-badge {% if bill.payment_status == 'Paid' %}status-paid{% else %}status-unpaid{% endif %}">
+                    {{ bill.payment_status }}
+                </span>
+            </p>
+        </div>
+    </header>
+
+    <div class="invoice-patient-box">
+        <h3>Billed To (Patient Details)</h3>
+        <p><strong>Patient ID:</strong> #{{ bill.patient.patient_id }}</p>
+        <p><strong>Name:</strong> {{ bill.patient.full_name }}</p>
+        <p><strong>Age / Gender:</strong> {{ bill.patient.age }} yrs / {{ bill.patient.gender }}</p>
+        <p><strong>Phone:</strong> {{ bill.patient.phone }}</p>
+        <p><strong>Address:</strong> {{ bill.patient.address }}</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="text-right">Amount (Rs.)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Doctor Consultation Fee</td>
+                    <td class="text-right">Rs. {{ bill.consultation_fee|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <td>Other Medical / Lab Charges</td>
+                    <td class="text-right">Rs. {{ bill.other_charges|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="invoice-total-row">
+                    <th>Total Payable Amount</th>
+                    <th class="text-right">Rs. {{ bill.total_amount|floatformat:2 }}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <footer class="invoice-footer">
+        <p>Thank you for choosing our hospital. Please keep this receipt for your records.</p>
+    </footer>
+</section>
+{% endblock %}

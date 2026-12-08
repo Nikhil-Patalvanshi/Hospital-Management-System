@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Patient | Hospital Management System{% endblock %}
+{% block page_title %}Delete Patient{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <div class="page-toolbar">
+        <div>
+            <h2>Confirm Patient Deletion</h2>
+            <p class="section-subtitle">Review patient details and linked records before deleting.</p>
+        </div>
+        <a href="{% url 'patient_list' %}" class="btn btn-outline">Back to Patients</a>
+    </div>
+
+    <div class="detail-box">
+        <p><strong>Patient ID:</strong> #{{ patient.patient_id }}</p>
+        <p><strong>Full Name:</strong> {{ patient.full_name }}</p>
+        <p><strong>Age / Gender:</strong> {{ patient.age }} / {{ patient.gender }}</p>
+        <p><strong>Phone:</strong> {{ patient.phone }}</p>
+        <p><strong>Registered On:</strong> {{ patient.registration_date|date:"d M Y" }}</p>
+    </div>
+
+    {% if has_related_records %}
+        <div class="warning-box" role="alert">
+            <h3>Deletion Blocked — Related Records Found</h3>
+            <p>
+                This patient currently has <strong>{{ appointment_count }} appointment(s)</strong> and
+                <strong>{{ bill_count }} bill(s)</strong> in the database.
+            </p>
+            <p>
+                To prevent accidental loss of medical or billing history, related records are never silently deleted.
+                Please remove or resolve linked appointments and bills first.
+            </p>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'patient_list' %}" class="btn btn-primary">Back to Patients</a>
+        </div>
+    {% else %}
+        <div class="danger-box">
+            <p>
+                Are you sure you want to permanently delete <strong>{{ patient.full_name }}</strong>
+                (ID #{{ patient.patient_id }})? This action cannot be undone.
+            </p>
+        </div>
+
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a href="{% url 'patient_list' %}" class="btn btn-outline">Cancel</a>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

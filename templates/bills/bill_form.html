@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if is_edit %}Edit Bill{% else %}Generate Bill{% endif %} | Hospital Management System
+{% endblock %}
+{% block page_title %}
+    {% if is_edit %}Edit Bill{% else %}Generate New Bill{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <div class="page-toolbar">
+        <div>
+            <h2>{% if is_edit %}Edit Bill Information{% else %}Patient Billing Form{% endif %}</h2>
+            <p class="section-subtitle">
+                {% if is_edit %}
+                    Update fees or payment status below. Total amount recalculates automatically on save.
+                {% else %}
+                    Select a patient and enter charges. Total amount is calculated automatically.
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'bill_list' %}" class="btn btn-outline">Back to Bills</a>
+    </div>
+
+    {% if not is_edit and not has_patients %}
+        <div class="warning-box" role="alert">
+            <h3>No Patients Registered</h3>
+            <p>
+                To generate a bill, please register at least one patient first.
+                <a href="{% url 'patient_create' %}">Add a Patient</a>.
+            </p>
+        </div>
+    {% endif %}
+
+    {% if is_edit %}
+        <div class="readonly-meta">
+            <span><strong>Bill ID:</strong> #{{ bill.bill_id }}</span>
+            <span><strong>Bill Date:</strong> {{ bill.bill_date|date:"d M Y" }}</span>
+            <span><strong>Saved Total:</strong> Rs. {{ bill.total_amount|floatformat:2 }}</span>
+        </div>
+    {% endif %}
+
+    <form method="post" class="crud-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.patient.id_for_label }}">Patient</label>
+                {{ form.patient }}
+                {% if form.patient.errors %}
+                    <p class="field-error">{{ form.patient.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.payment_status.id_for_label }}">Payment Status</label>
+                {{ form.payment_status }}
+                {% if form.payment_status.errors %}
+                    <p class="field-error">{{ form.payment_status.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.consultation_fee.id_for_label }}">Consultation Fee (Rs.)</label>
+                {{ form.consultation_fee }}
+                {% if form.consultation_fee.errors %}
+                    <p class="field-error">{{ form.consultation_fee.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.other_charges.id_for_label }}">Other Charges (Rs.)</label>
+                {{ form.other_charges }}
+                {% if form.other_charges.errors %}
+                    <p class="field-error">{{ form.other_charges.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bill-total-preview-box">
+            <span class="bill-total-label">Calculated Total Amount:</span>
+            <strong id="bill-total-preview" class="bill-total-value">
+                Rs. {% if is_edit %}{{ bill.total_amount|floatformat:2 }}{% else %}0.00{% endif %}
+            </strong>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if is_edit %}Update Bill{% else %}Generate Bill{% endif %}
+            </button>
+            <a href="{% url 'bill_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

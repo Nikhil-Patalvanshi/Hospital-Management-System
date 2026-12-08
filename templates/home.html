@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Hospital Management System{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h2>Hospital Overview</h2>
+        <p class="subtitle">Live summary fetched directly from the SQLite database.</p>
+    </div>
+</section>
+
+<!-- Database-Driven Statistic Cards -->
+<section class="stats-grid" aria-label="Hospital Statistics">
+    <div class="stat-card stat-patients">
+        <p class="stat-label">Total Patients</p>
+        <p class="stat-value">{{ total_patients }}</p>
+        <p class="stat-meta">Registered in system</p>
+    </div>
+
+    <div class="stat-card stat-doctors">
+        <p class="stat-label">Total Doctors</p>
+        <p class="stat-value">{{ total_doctors }}</p>
+        <p class="stat-meta">{{ available_doctors }} currently available</p>
+    </div>
+
+    <div class="stat-card stat-appointments">
+        <p class="stat-label">Total Appointments</p>
+        <p class="stat-value">{{ total_appointments }}</p>
+        <p class="stat-meta">{{ pending_appointments }} pending approval</p>
+    </div>
+
+    <div class="stat-card stat-billing">
+        <p class="stat-label">Collected Revenue</p>
+        <p class="stat-value">Rs. {{ paid_revenue|floatformat:2 }}</p>
+        <p class="stat-meta">{{ unpaid_bills }} unpaid bill{{ unpaid_bills|pluralize }} ({{ total_bills }} total)</p>
+    </div>
+</section>
+
+<!-- Recent Appointments Table -->
+<section class="card">
+    <div class="section-title-row">
+        <div>
+            <h3>Recent Appointments</h3>
+            <p class="section-subtitle">Latest 5 scheduled appointments</p>
+        </div>
+        <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+
+    {% if recent_appointments %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in recent_appointments %}
+                        <tr>
+                            <td>#{{ appt.appointment_id }}</td>
+                            <td>{{ appt.patient.full_name }}</td>
+                            <td>Dr. {{ appt.doctor.full_name }}</td>
+                            <td>{{ appt.appointment_date|date:"d M Y" }}</td>
+                            <td>{{ appt.appointment_time|time:"h:i A" }}</td>
+                            <td>
+                                <span class="status-badge status-{{ appt.status|lower }}">
+                                    {{ appt.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No appointments recorded yet. Once patients and doctors are added, recent appointments will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
